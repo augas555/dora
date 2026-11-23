@@ -1,0 +1,30 @@
+name: Publish EIP-8321 Dora
+
+on:
+  push:
+    branches: [eip-8321]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'augas555/dora'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish
+        env:
+          IMAGE: ghcr.io/augas555/dora
+        run: |
+          docker build --label org.opencontainers.image.source=https://github.com/augas555/dora --label org.opencontainers.image.revision="$GITHUB_SHA" -t "$IMAGE:eip8321" -t "$IMAGE:sha-$GITHUB_SHA" .
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:eip8321"
